@@ -55,7 +55,7 @@ The song database (`data/shapes.db`) is already in the repository. You only need
    ```
    Make sure the `.wav` files sit directly in `processed/`, not in a folder inside it.
 
-3. **Start the app.** Pick one of the versions (see [Running the app](#running-the-app)):
+3. **Start the app.** Pick one of the versions (see [Running the app](#running-the-app)). The version below is our final version:
    ```bash
    uvicorn shapesearch.demo_genre_multi:app --port 8003
    ```
