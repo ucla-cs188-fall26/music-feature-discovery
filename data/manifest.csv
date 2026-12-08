@@ -1,26 +1,41 @@
 track_id,title,artist,source,source_url,license,file_path,duration_s,genre
-0,1st Contact - Duty Free,,,,,data/processed/0000.wav,300.0,
-1,1st Contact - Uprooted,,,,,data/processed/0001.wav,266.0,
-2,Adeline Yeo (HP) - Innovative Ocean Music Melody Combination - dwilly And Adeline Yeo (HP),,,,,data/processed/0002.wav,217.88,
-3,BlackTrendMusic - Synth Pop,,,,,data/processed/0003.wav,194.25,
-4,HoliznaCC0 - Mutant Club,,,,,data/processed/0004.wav,130.66,
-5,I Could Use a Boost,,,,,data/processed/0005.wav,187.22,
-6,JMHBM - 11 MPH,,,,,data/processed/0006.wav,186.34,
-7,JMHBM - Flashy,,,,,data/processed/0007.wav,143.6,
-8,JMHBM - Inhale,,,,,data/processed/0008.wav,191.97,
-9,Jahzzar - Echoes,,,,,data/processed/0009.wav,198.9,
-10,Jahzzar - Jardins du Luxembourg,,,,,data/processed/0010.wav,240.12,
-11,Jahzzar - Montmartre,,,,,data/processed/0011.wav,187.3,
-12,Kate Kody - Pink,,,,,data/processed/0012.wav,129.33,
-13,Lorenzo Woodard - Voyage.MP3,,,,,data/processed/0013.wav,213.26,
-14,Pacific Rim (feat. Tom Morello),,,,,data/processed/0014.wav,295.45,
-15,"VADE - Demonic Dong - 9_21_25, 5.01 AM",,,,,data/processed/0015.wav,124.26,
-16,Vlad Annenkov - Bright Successful Indie Rock _Daytime Drift_.mp3,,,,,data/processed/0016.wav,143.86,
-17,Vlad Annenkov - Fresh Motivational Corporate _Beacon Line_,,,,,data/processed/0017.wav,142.81,
-18,Vlad Annenkov - Fun Positive Fresh Rock _Frolic Vale_,,,,,data/processed/0018.wav,133.07,
-19,Vlad Annenkov - Soft Industrial Rock _Hidden Clues_,,,,,data/processed/0019.wav,159.32,
-20,eddy - All The Way Up,,,,,data/processed/0020.wav,161.06,
-21,eddy - Machinery,,,,,data/processed/0021.wav,221.39,
-22,fanisatt - Sweet Memory,,,,,data/processed/0022.wav,234.19,
-23,human gazpacho - Memories of Fallen Comrades,,,,,data/processed/0023.wav,209.51,
-24,human gazpacho - The Undermountain,,,,,data/processed/0024.wav,293.34,
+0,1st Contact - Duty Free,,,,,data/processed/0000.wav,300.0,Rock
+1,1st Contact - Uprooted,,,,,data/processed/0001.wav,266.0,Rock
+2,Adeline Yeo (HP) - Innovative Ocean Music Melody Combination - dwilly And Adeline Yeo (HP),,,,,data/processed/0002.wav,217.88,Rock
+3,BlackTrendMusic - Synth Pop,,,,,data/processed/0003.wav,194.25,Pop
+4,HoliznaCC0 - Mutant Club,,,,,data/processed/0004.wav,130.66,Pop
+5,Kris Bowers - I Could Use a Boost,,,,,data/processed/0005.wav,187.22,Cinematic
+6,JMHBM - 11 MPH,,,,,data/processed/0006.wav,186.34,Rock
+7,JMHBM - Flashy,,,,,data/processed/0007.wav,143.6,Rock
+8,JMHBM - Inhale,,,,,data/processed/0008.wav,191.97,Rock
+9,Jahzzar - Echoes,,,,,data/processed/0009.wav,198.9,Pop
+10,Jahzzar - Jardins du Luxembourg,,,,,data/processed/0010.wav,240.12,Pop
+11,Jahzzar - Montmartre,,,,,data/processed/0011.wav,187.3,Pop
+12,Kate Kody - Pink,,,,,data/processed/0012.wav,129.33,Pop
+13,Lorenzo Woodard - Voyage.MP3,,,,,data/processed/0013.wav,213.26,Electronic
+14,Ramin Djawadi - Pacific Rim (feat. Tom Morello),,,,,data/processed/0014.wav,295.45,Cinematic
+15,"VADE - Demonic Dong - 9_21_25, 5.01 AM",,,,,data/processed/0015.wav,124.26,Rock
+16,Vlad Annenkov - Bright Successful Indie Rock _Daytime Drift_.mp3,,,,,data/processed/0016.wav,143.86,Rock
+17,Vlad Annenkov - Fresh Motivational Corporate _Beacon Line_,,,,,data/processed/0017.wav,142.81,Pop
+18,Vlad Annenkov - Fun Positive Fresh Rock _Frolic Vale_,,,,,data/processed/0018.wav,133.07,Rock
+19,Vlad Annenkov - Soft Industrial Rock _Hidden Clues_,,,,,data/processed/0019.wav,159.32,Rock
+20,eddy - All The Way Up,,,,,data/processed/0020.wav,161.06,Rock
+21,eddy - Machinery,,,,,data/processed/0021.wav,221.39,Rock
+22,fanisatt - Sweet Memory,,,,,data/processed/0022.wav,234.19,Pop
+23,human gazpacho - Memories of Fallen Comrades,,,,,data/processed/0023.wav,209.51,Electronic
+24,human gazpacho - The Undermountain,,,,,data/processed/0024.wav,293.34,Electronic
+25,Aldous Ichnite - Descent Vector,,,,,data/processed/0025.wav,141.41,Electronic
+26,Aldous Ichnite - Survival Instinct,,,,,data/processed/0026.wav,110.47,Electronic
+27,Nctrnm - Roof,,,,,data/processed/0027.wav,190.93,Electronic
+28,TimTaj - In the House,,,,,data/processed/0028.wav,149.58,Electronic
+29,cryptic scenery - Umspannwerk,,,,,data/processed/0029.wav,226.86,Electronic
+30,human gazpacho - Antechamber of Madness,,,,,data/processed/0030.wav,172.38,Electronic
+31,human gazpacho - Ranger's Lament,,,,,data/processed/0031.wav,228.83,Electronic
+32,Fabrizio Paterlini - Profondo Blu,,,,,data/processed/0032.wav,170.74,Classical
+33,"Felipe Sarro - Bach, Flute Sonata 2, BWV 1031, Siciliano, Siloti transcription",,,,,data/processed/0033.wav,216.17,Classical
+34,"James Kibbie - BWV 645_ Wachet auf, ruft uns die Stimme",,,,,data/processed/0034.wav,219.38,Classical
+35,"James Kibbie - BWV 734_ Nun freut euch, lieben Christen gmein _ Es ist gewisslich an der Zeit",,,,,data/processed/0035.wav,187.04,Classical
+36,Kevin MacLeod - Ghost Dance,,,,,data/processed/0036.wav,73.33,Classical
+37,"Samuil Feinberg - Bach-Feinburg, Prelude in E",,,,,data/processed/0037.wav,314.88,Classical
+38,Vladan Kuzmanović - Byzantium,,,,,data/processed/0038.wav,229.97,Classical
+39,Dirk Dehler - Alcmona,,,,,data/processed/0039.wav,133.33,Pop

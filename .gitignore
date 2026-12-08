@@ -11,3 +11,4 @@ data/*
 
 !data/manifest.csv
 !data/ground_truth.csv
+!data/shapes.db

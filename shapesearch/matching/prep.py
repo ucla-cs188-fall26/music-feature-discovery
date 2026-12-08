@@ -1,3 +1,11 @@
+"""Preparing curves for matching: the in-memory cache, thinning, and normalization.
+
+Stored curves have 10 values per second. Matching works on thinned curves with
+2 values per second (the same rate as a sketch), so everything is prepared once
+at startup and kept in memory. Value i of a thinned curve is the average of
+the 10-per-second values 5i..5i+4, which lines up with the half-second cell
+[i/2, (i+1)/2) of a sketch (to within 0.05 s).
+"""
 import numpy as np
 
 from shapesearch.db import list_features, list_tracks, load_curve, load_hits
@@ -42,7 +50,8 @@ class CurveCache:
         curves, tracks, hits = {}, {}, {}
         for t in list_tracks(con):
             tid = t["track_id"]
-            tracks[tid] = {"start_s": t["start_s"], "end_s": t["end_s"], "duration_s": t["duration_s"]}
+            tracks[tid] = {"start_s": t["start_s"], "end_s": t["end_s"], "duration_s": t["duration_s"],
+                           "genre": (t.get("genre") or "").strip() or None}
             lengths = set()
             for name in features:
                 raw = load_curve(con, tid, name)
@@ -58,6 +67,24 @@ class CurveCache:
     @property
     def track_ids(self):
         return sorted(self._tracks)
+
+    def genre(self, track_id):
+        """The track's genre, or None if it has none."""
+        return self._tracks[track_id].get("genre")
+
+    @property
+    def genres(self):
+        """{genre: number of tracks}, sorted by name. Tracks without a genre are left out."""
+        counts = {}
+        for info in self._tracks.values():
+            if info.get("genre"):
+                counts[info["genre"]] = counts.get(info["genre"], 0) + 1
+        return dict(sorted(counts.items(), key=lambda kv: kv[0].casefold()))
+
+    def track_ids_in(self, genres):
+        """Track ids whose genre is one of `genres` (capitals and spaces at the ends do not matter)."""
+        wanted = {g.strip().casefold() for g in genres}
+        return [t for t in self.track_ids if (self._tracks[t].get("genre") or "").casefold() in wanted]
 
     def curve(self, track_id, feature):
         return self._curves[(track_id, feature)]
@@ -99,6 +126,7 @@ def normalize_feature(x, feature):
     return normalize(x, min_range_for(feature))
 
 
-def normalize_sketch(curve, min_range=SKETCH_MIN_RANGE):
-    """normalize() for a sketch curve, whose heights are on a 0-1 scale."""
-    return normalize(curve, min_range)
+def normalize_sketch(curve, min_range=None):
+    """normalize() for a sketch curve, whose heights are on a 0-1 scale.
+    (The default is looked up when called, so calibration can change SKETCH_MIN_RANGE.)"""
+    return normalize(curve, SKETCH_MIN_RANGE if min_range is None else min_range)

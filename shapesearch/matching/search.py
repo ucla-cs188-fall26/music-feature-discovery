@@ -1,3 +1,12 @@
+"""The search: compare a sketch against every window of every track and rank them.
+
+Two ways to compare a window with the sketch:
+  "euclidean"  squeeze the window to the sketch's length and compare point by point (fast, rigid)
+  "dtw"        let the timing bend within a band, with all features sharing one path
+Two modes:
+  "flexible"   search every window
+  "anchored"   only windows where a stored hit point lands where the sketch's anchors say
+"""
 from time import perf_counter
 
 import numpy as np
@@ -63,7 +72,34 @@ def select_top(order, track, start_s, end_s, top_k, max_per_track=MAX_PER_TRACK,
     return kept
 
 
-def search(cache, query, method=None, band=BAND, tau=None):
+def genre_track_ids(cache, genres):
+    """The tracks to search: all of them, or only those in `genres` (a list of names).
+    An unknown genre is a QueryError that lists the genres there are."""
+    if not genres:
+        return cache.track_ids
+    known = {g.casefold() for g in cache.genres}
+    missing = [g for g in genres if g.strip().casefold() not in known]
+    if missing:
+        raise QueryError(f"unknown genre(s) {missing}; available genres: {list(cache.genres)}")
+    return cache.track_ids_in(genres)
+
+
+def genre_only(cache, genres, top_k=10):
+    """Search by genre alone, with no shape: one result per song in the genres, in track order,
+    each covering the song's usable range. Results have no score (overall_score is None).
+    Returns a SearchResponse with mode "genre"."""
+    started = perf_counter()
+    if not genres:
+        raise QueryError("choose at least one genre to search by genre alone")
+    results = []
+    for tid in genre_track_ids(cache, genres)[:top_k]:
+        info = cache.track_info(tid)
+        results.append(SegmentResult(track_id=tid, start_s=float(info["start_s"]), end_s=float(info["end_s"]),
+                                     overall_score=None, feature_scores={}))
+    return SearchResponse(results, {}, "genre", perf_counter() - started)
+
+
+def search(cache, query, method=None, band=BAND, tau=None, genres=None):
     """Find the best-matching stretches of music for a sketch.
 
     cache   a CurveCache
@@ -71,6 +107,7 @@ def search(cache, query, method=None, band=BAND, tau=None):
     method  "euclidean" or "dtw" (default: DEFAULT_METHOD)
     band    DTW only: how far the path may stray from the diagonal, as a fraction of the longer curve
     tau     how quickly scores fall with cost (default: the method's value in score.TAUS)
+    genres  optional list of genre names: only search songs in these genres (None or [] = every song)
     Returns a SearchResponse.
     """
     started = perf_counter()
@@ -84,6 +121,7 @@ def search(cache, query, method=None, band=BAND, tau=None):
     if unknown:
         raise QueryError(f"unknown feature(s) {unknown}; available features: {cache.feature_names}")
 
+    track_ids = genre_track_ids(cache, genres)
     anchored = query.mode == "anchored"
     sketches = {f: normalize_sketch(c) for f, c in query_curves(query).items()}
     sketch_matrix = np.stack([sketches[f] for f in features])
@@ -96,7 +134,7 @@ def search(cache, query, method=None, band=BAND, tau=None):
         return np.stack([cache.curve(tid, f) for f in features])
 
     parts = []   # one chunk per (track, window length)
-    for tid in cache.track_ids:
+    for tid in track_ids:
         info = cache.track_info(tid)
         n_cells = len(cache.curve(tid, features[0]))
         by_length = {}

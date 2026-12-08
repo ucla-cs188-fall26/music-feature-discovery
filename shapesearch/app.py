@@ -1,13 +1,19 @@
-"""A small web app for the demo: serves the sketch page and answers searches.
+"""A small web app for the demo: serves a sketch page and answers searches.
 
 Run from the project root:
-    uvicorn shapesearch.app:app
-then open http://127.0.0.1:8000 in a browser.
+    uvicorn shapesearch.app:app                                    # the original page
+    uvicorn shapesearch.demo_genre_labels:app --port 8001          # genre prototype 1: genre shown on results
+    uvicorn shapesearch.demo_genre_typed:app --port 8002           # genre prototype 2: type one genre
+    uvicorn shapesearch.demo_genre_multi:app --port 8003           # genre prototype 3: pick several genres
+then open http://127.0.0.1:<port> in a browser. All of them share this backend.
 
-    GET  /                    the page (shapesearch/static/index.html)
-    GET  /api/info            the features and how many tracks are loaded
-    POST /api/search          {"query": {...}, "method": "dtw" | "euclidean"} -> results
-    GET  /api/audio/{id}      ?start=..&end=.. a short WAV of that stretch of a track
+    GET  /                    the page
+    GET  /api/info            the features, genres and how many tracks are loaded
+    POST /api/search          {"query": {...} or null, "method": "dtw" | "euclidean",
+                               "genres": ["Rock", ...] (optional), "top_k": 10 (genre-only searches)}
+                              With a query: shape search, limited to the genres if any are given.
+                              With no query: genre-only search (needs at least one genre).
+    GET  /api/audio/{id}      ?start=..&end=.. a WAV of that stretch of a track
 """
 import io
 from contextlib import asynccontextmanager
@@ -22,18 +28,35 @@ from scipy.signal import resample_poly
 from shapesearch.db import DB_PATH, connect, list_features, list_tracks
 from shapesearch.matching.prep import CurveCache, normalize_feature, normalize_sketch
 from shapesearch.matching.query import SKETCH_RATE, Query, query_curves
-from shapesearch.matching.search import DEFAULT_METHOD, search
+from shapesearch.matching.search import DEFAULT_METHOD, genre_only, search
 
 STATIC_DIR = Path(__file__).parent / "static"
-MAX_CLIP_S = 180      # the longest stretch of audio the audio endpoint will cut
+MAX_CLIP_S = 900      # the longest stretch of audio the audio endpoint will cut (genre-only plays whole songs)
 
 
 def _rounded(values):
     return np.round(np.asarray(values, dtype=np.float64), 3).tolist()
 
 
-def create_app(db_path=DB_PATH):
-    """Build the app. The database is read once at startup and kept in memory."""
+def _genres_from(body):
+    """The optional genre list in a search request, checked. None means no genre filter."""
+    genres = body.get("genres")
+    if genres is None or genres == []:
+        return None
+    if isinstance(genres, str):
+        genres = [genres]
+    if not isinstance(genres, list) or not all(isinstance(g, str) for g in genres):
+        raise ValueError("genres must be a list of genre names, like [\"Rock\", \"Pop\"]")
+    genres = [g.strip() for g in genres if g.strip()]
+    return genres or None
+
+
+def create_app(db_path=DB_PATH, page="index.html"):
+    """Build the app. `page` is the file in shapesearch/static/ served at /.
+    The database is read once at startup and kept in memory."""
+    page_path = STATIC_DIR / page
+    if not page_path.exists():
+        raise FileNotFoundError(f"page {page_path} not found")
 
     @asynccontextmanager
     async def lifespan(app):
@@ -53,34 +76,51 @@ def create_app(db_path=DB_PATH):
     app = FastAPI(title="Shape Search demo", lifespan=lifespan)
 
     @app.get("/")
-    def page():
-        return FileResponse(STATIC_DIR / "index.html")
+    def home():
+        return FileResponse(page_path)
 
     @app.get("/api/info")
     def info():
-        return {"tracks": len(app.state.tracks), "features": app.state.features, "default_method": DEFAULT_METHOD}
+        genres = app.state.cache.genres
+        return {"tracks": len(app.state.tracks), "features": app.state.features, "default_method": DEFAULT_METHOD,
+                "genres": [{"name": g, "tracks": n} for g, n in genres.items()],
+                "tracks_without_genre": len(app.state.tracks) - sum(genres.values())}
 
     @app.post("/api/search")
     def run_search(body: dict = Body(...)):
         cache, tracks = app.state.cache, app.state.tracks
         method = body.get("method", DEFAULT_METHOD)
+        query_body = body.get("query")
         try:
-            query = Query.from_dict(body.get("query") or {}, known_features=cache.feature_names)
-            response = search(cache, query, method=method)
-        except ValueError as exc:                    # a bad query or an unknown method: tell the page what to fix
+            genres = _genres_from(body)
+            if query_body is None:                   # genre alone, no shape
+                if not genres:
+                    raise ValueError("Draw a shape or choose at least one genre to search.")
+                top_k = body.get("top_k", 10)
+                if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 1:
+                    raise ValueError(f"top_k must be a whole number of at least 1, got {top_k!r}")
+                query = None
+                response = genre_only(cache, genres, top_k)
+            else:
+                query = Query.from_dict(query_body, known_features=cache.feature_names)
+                response = search(cache, query, method=method, genres=genres)
+        except ValueError as exc:                    # a bad query, genre or method: tell the page what to fix
             raise HTTPException(status_code=400, detail=str(exc)) from None
 
         out = response.to_dict()
-        out["method"] = method
-        out["duration_s"] = query.duration_s
-        out["sketch"] = {f: _rounded(normalize_sketch(c)) for f, c in query_curves(query).items()}
+        out["method"] = method if query else None
+        spelled = {g.casefold(): g for g in cache.genres}        # report genres as the database spells them
+        out["genres"] = [spelled.get(g.casefold(), g) for g in genres or []]
+        out["duration_s"] = query.duration_s if query else None
+        out["sketch"] = {f: _rounded(normalize_sketch(c)) for f, c in query_curves(query).items()} if query else {}
+        shown = list(out["sketch"]) or cache.feature_names
         for result, entry in zip(response.results, out["results"]):
             track = tracks[result.track_id]
             entry["title"] = track["title"]
+            entry["genre"] = cache.genre(result.track_id)
             lo, hi = round(result.start_s * SKETCH_RATE), round(result.end_s * SKETCH_RATE)
-            # the matched stretch, rescaled the way the search saw it, so the page can draw it over the sketch
-            entry["curves"] = {f: _rounded(normalize_feature(cache.curve(result.track_id, f)[lo:hi], f))
-                               for f in out["sketch"]}
+            # the matched stretch (or the whole song, for genre-only), rescaled the way the search sees it
+            entry["curves"] = {f: _rounded(normalize_feature(cache.curve(result.track_id, f)[lo:hi], f)) for f in shown}
         return out
 
     @app.get("/api/audio/{track_id}")
