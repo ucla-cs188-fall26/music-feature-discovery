@@ -17,7 +17,7 @@ You need **Python 3.11 or newer** and **git**.
 
 1. **Get the code:**
    ```bash
-   git clone <this repository's URL>
+   git clone https://github.com/ucla-cs188-fall26/music-feature-discovery.git
    cd music-feature-discovery
    ```
 
