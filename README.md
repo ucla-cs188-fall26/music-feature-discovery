@@ -1,5 +1,7 @@
 # Shape Search
 
+![App screenshot](IMG_0446.jpg)
+
 Draw how music should rise and fall (louder or quieter, brighter or darker), and Shape Search finds the stretches of songs that match.
 
 There are two ways to get going:
